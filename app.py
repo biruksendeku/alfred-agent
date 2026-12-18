@@ -1,5 +1,5 @@
 from smolagents import (
-    CodeAgent,
+    ToolCallingAgent,
     LiteLLMModel,
     DuckDuckGoSearchTool,
     FinalAnswerTool,
@@ -8,7 +8,8 @@ from smolagents import (
 from tools import suggest_menu, catering_service_tool, SuperheroPartyThemeTool
 
 model = LiteLLMModel(
-    model_id="ollama_chat/qwen2.5:1.5b",
+    model_id="ollama/qwen2.5:1.5b",
+    # model_id="ollama_chat/qwen2.5:1.5b", # when using CodeAgent
     api_base="http://localhost:11434",
     max_tokens=2048,
     num_ctx=8192,
@@ -17,7 +18,7 @@ model = LiteLLMModel(
 )
 
 # Alfred, the butler, preparing the menu for the party
-agent = CodeAgent(
+agent = ToolCallingAgent(
     tools=[
         DuckDuckGoSearchTool(),
         VisitWebpageTool(),
