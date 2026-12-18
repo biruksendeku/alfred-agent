@@ -9,6 +9,7 @@ from tools import suggest_menu, catering_service_tool, SuperheroPartyThemeTool
 
 model = LiteLLMModel(
     model_id="ollama/qwen2.5:1.5b",
+    # model_id="ollama_chat/qwen2.5:1.5b", # when using CodeAgent
     api_base="http://localhost:11434",
     max_tokens=2048,
     num_ctx=8192,
