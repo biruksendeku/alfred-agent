@@ -2,6 +2,7 @@ from smolagents import (
     Tool,
     tool,
 )
+from langchain_community.agent_toolkits.load_tools import load_tools
 
 
 @tool
@@ -68,3 +69,7 @@ class SuperheroPartyThemeTool(Tool):
             category.lower(),
             "Themed party idea not found. Try 'classic heroes', 'villain masquerade', or 'futuristic Gotham'.",
         )
+
+
+# the langchain tool
+search_tool = Tool.from_langchain(load_tools(["serpapi"])[0])
