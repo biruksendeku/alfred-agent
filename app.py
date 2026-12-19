@@ -5,7 +5,12 @@ from smolagents import (
     FinalAnswerTool,
     VisitWebpageTool,
 )
-from tools import suggest_menu, catering_service_tool, SuperheroPartyThemeTool
+from tools import (
+    suggest_menu,
+    catering_service_tool,
+    SuperheroPartyThemeTool,
+    search_tool,
+)
 
 model = LiteLLMModel(
     model_id="ollama/qwen2.5:1.5b",
@@ -26,6 +31,7 @@ agent = ToolCallingAgent(
         catering_service_tool,
         SuperheroPartyThemeTool(),
         FinalAnswerTool(),
+        search_tool,
     ],
     model=model,
     max_steps=10,
