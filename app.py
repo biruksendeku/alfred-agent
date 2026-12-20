@@ -8,7 +8,7 @@ from smolagents import (
 )
 import os
 from mcp import StdioServerParameters
-from tools import (
+from src.tools import (
     suggest_menu,
     catering_service_tool,
     SuperheroPartyThemeTool,
