@@ -1,28 +1,32 @@
 # Alfred Agent
 
-Alfred Agent is a Python-based party planning assistant built with Smolagents. It combines a local Ollama language model with web search, webpage access, menu and catering tools, superhero party themes, and PubMed MCP tools.
+Alfred Agent is a Python party-planning assistant built with
+[Smolagents](https://github.com/huggingface/smolagents). It uses an
+OpenAI-compatible LiteLLM model, built-in web tools, custom Gotham-themed party
+tools, and a PubMed MCP tool collection.
 
 ## Features
 
-- Runs a `ToolCallingAgent` powered by an Ollama-hosted Qwen model
-- Searches the web with DuckDuckGo
-- Visits webpages for additional context
-- Suggests menus and catering options
-- Generates superhero and Gotham-themed party ideas
-- Connects to a PubMed MCP server through `uvx`
-- Supports Langfuse and SerpAPI integrations
+- Runs a `ToolCallingAgent` with configurable LiteLLM model settings.
+- Searches the web with DuckDuckGo and retrieves webpage content.
+- Suggests casual, formal, or superhero menus.
+- Finds the highest-rated simulated Gotham catering service.
+- Generates classic hero, villain masquerade, and futuristic Gotham party themes.
+- Searches PubMed through `pubmedmcp@0.1.3`, launched with `uvx`.
+- Supports SerpAPI-backed search and optional Langfuse tracing.
+- Includes Python, final-answer, and user-input tools.
 
 ## Prerequisites
 
-- Python 3.11 or newer
-- [Ollama](https://ollama.com/) running on `http://localhost:11434`
-- [uv](https://docs.astral.sh/uv/) for launching the PubMed MCP server
-- A SerpAPI API key for the LangChain search tool
-- Optional Langfuse credentials for tracing
+- Python 3.11 or newer.
+- An OpenAI-compatible model server such as [Ollama](https://ollama.com/).
+- [uv](https://docs.astral.sh/uv/) with `uvx` available on `PATH`.
+- A SerpAPI API key.
+- Optional Langfuse credentials for tracing.
 
 ## Installation
 
-Clone the repository and install the Python dependencies:
+Clone the repository and install the dependencies:
 
 ```powershell
 git clone https://github.com/biruksendeku/alfred-agent.git
@@ -33,7 +37,7 @@ python -m pip install --upgrade pip
 python -m pip install smolagents mcp langchain-community python-dotenv langfuse openinference-instrumentation-smolagents
 ```
 
-Install and start Ollama, then download the configured model:
+For a local Ollama setup, start Ollama and download the example model:
 
 ```powershell
 ollama pull qwen2.5:1.5b
@@ -42,40 +46,74 @@ ollama serve
 
 ## Configuration
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` and replace the example values:
+
+```powershell
+Copy-Item .env.example .env
+```
 
 ```dotenv
-SERPAPI_API_KEY=your_serpapi_api_key
+SERPAPI_API_KEY=your-serpapi-api-key
+
+MODEL_ID="ollama/qwen2.5:1.5b"
+API_BASE="http://localhost:11434"
 
 # Optional Langfuse tracing
-LANGFUSE_PUBLIC_KEY=your_langfuse_public_key
-LANGFUSE_SECRET_KEY=your_langfuse_secret_key
+LANGFUSE_PUBLIC_KEY=pk-lf-your-langfuse-public-key
+LANGFUSE_SECRET_KEY=sk-lf-your-langfuse-secret-key
 LANGFUSE_HOST=https://cloud.langfuse.com
 ```
 
-The application also reads variables inherited from the process environment when starting the PubMed MCP server. Do not commit `.env` or credentials to source control.
+`src/app.py` requires `MODEL_ID` and `API_BASE`. `MODEL_ID` must match a model
+supported by your LiteLLM provider, and `API_BASE` must point to that provider's
+API endpoint.
+
+The PubMed MCP process starts with Python 3.12 in an isolated `uvx`
+environment. Environment variables from the current process are passed to it.
+Do not commit `.env` or credentials to source control.
 
 ## Usage
 
-Run the example prompt:
+Run the included party-planning example:
 
 ```powershell
 python run_agent.py
 ```
 
-To use a different request, edit the `agent.run(...)` call in `run_agent.py`.
+The example asks the agent to create a playlist for a villain masquerade party
+at Wayne Manor. To submit a different request, change the string passed to
+`agent.run(...)` in `run_agent.py`.
 
-Optional tracing can be enabled by importing or running `track.py` in an instrumented process.
+## Optional Instrumentation
+
+Enable OpenInference instrumentation before running the agent:
+
+```powershell
+python -c "from tracker.track import *; from run_agent import agent"
+```
+
+Check Langfuse authentication:
+
+```powershell
+python tracker\moniter.py
+```
 
 ## Project Structure
 
-- `app.py` - Creates the Ollama model, MCP connection, and Smolagents agent
-- `run_agent.py` - Runs the example party-planning prompt
-- `tools.py` - Defines menus, catering, superhero theme, and search tools
-- `track.py` - Configures OpenInference instrumentation for Smolagents
-- `moniter.py` - Checks the Langfuse client connection
-- `.github/workflows/ci.yml` - Runs Python syntax validation in CI
+- `src/app.py` - Configures the LiteLLM model, MCP server, and Smolagents agent.
+- `src/tools/custom.py` - Defines menu, catering, superhero theme, SerpAPI, and text-summary tools.
+- `src/tools/builtin.py` - Creates web, final-answer, Python, and user-input tools.
+- `run_agent.py` - Runs the example prompt.
+- `tracker/track.py` - Configures OpenInference instrumentation for Smolagents.
+- `tracker/moniter.py` - Checks whether the Langfuse client is authenticated.
+- `.env.example` - Documents the supported environment variables.
+- `.github/workflows/ci.yml` - Runs Python syntax validation in CI.
 
 ## CI
 
-GitHub Actions validates Python syntax on pushes and pull requests using Python 3.11.
+GitHub Actions validates Python syntax on pushes and pull requests using Python
+3.11.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
