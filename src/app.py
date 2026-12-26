@@ -12,12 +12,21 @@ from smolagents import (
 )
 import os
 from mcp import StdioServerParameters
-from src.tools import (
+
+from tools.custom import (
     suggest_menu,
     catering_service_tool,
     SuperheroPartyThemeTool,
     search_tool,
 )
+from tools.builtin import (
+    web_searching_tool,
+    web_retrieval_tool,
+    final_answer_tool,
+    python_tool,
+    user_input_tool,
+)
+from tools.custom import summarize_text
 
 MODEL_ID = os.environ["MODEL_ID"]
 API_BASE = os.environ["API_BASE"]
