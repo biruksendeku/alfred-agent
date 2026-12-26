@@ -1,3 +1,7 @@
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from smolagents import (
     ToolCallingAgent,
     LiteLLMModel,
@@ -15,10 +19,13 @@ from src.tools import (
     search_tool,
 )
 
+MODEL_ID = os.environ["MODEL_ID"]
+API_BASE = os.environ["API_BASE"]
+
 model = LiteLLMModel(
-    model_id="ollama/qwen2.5:1.5b",
+    model_id=MODEL_ID,
     # model_id="ollama_chat/qwen2.5:1.5b", # when using CodeAgent
-    api_base="http://localhost:11434",
+    api_base=API_BASE,
     max_tokens=2048,
     num_ctx=8192,
     max_steps=3,
